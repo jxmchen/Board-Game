@@ -1,215 +1,123 @@
-import java.util.ArrayList;
-
+/**
+ * Runs one game of Fox and Geese: tracks whose turn it is, handles clicks
+ * from the {@link GameWindow}, and lets an optional AI play the geese.
+ * <p>The geese move first. The fox wins by reaching the bottom row (or if the
+ * geese can no longer move); the geese win by trapping the fox.</p>
+ */
 public class Game implements GameWindow.GameInterface {
-	 private Ai gooseAi=null;
-	 private Board board;
-	 private GamePiece selectedPiece=null;//creat select a game piece.
-	 private static long  turn=0;//count number of turns.
-	 private GameWindow gw;
+    private final Ai gooseAi;
+    private final Board board;
+    private final GameWindow gw;
+    private GamePiece selectedPiece = null;
+    /** Moves made so far. Even: geese to move. Odd: fox to move. */
+    private int turn = 0;
+
     /**
-     * Constructs a game with no Goose AI. A Game constructed in this manner
-     * should allow a human player to move both the goose pieces when it is
-     * the geese's turn AND the fox piece when it is the fox's turn.
-     * 
-     * <p>This constructor should create a GameWindow for displaying this Game
-     * and should show the window. It should also start the game by giving
-     * the geese the first move.
-     * 
-     * <p>Initially, no game piece should be selected.
+     * Constructs a two-player game: a human moves the geese on the geese's
+     * turn and the fox on the fox's turn. Shows the window and gives the
+     * geese the first move.
      */
     public Game() {
-        // TODO left to the student
-    	this.board = new Board();
-        gw = new GameWindow();
-    	gw.show();//show the game window
-    	gw.gameUpdated(this);//update game window
+        this(null);
     }
 
     /**
-     * Constructs a game with a Goose AI. A Game constructed in this manner
-     * should only allow the human player to move the fox piece when it is the
-     * fox's turn. The goose pieces should move according to the specified AI,
-     * not a human player. The goose pieces should move immediately after each
-     * fox move occurs.
-     * 
-     * <p>This constructor should create a GameWindow for displaying this Game
-     * and should show the window. It should also start the game by giving
-     * the geese the first move. <b>Since the geese are controlled by an AI,
-     * they should make their first move BEFORE this constructor returns.</b>
-     * That way, when the GameWindow is presented to the user, they are shown
-     * the board right before the fox's first move, which the user must provide.
-     * 
-     * <p>Initially, no game piece should be selected.
-     * 
-     * @param gooseAi The AI for determining goose moves, or null to use no
-     *        goose AI.
+     * Constructs a game where the geese are played by an AI and a human plays
+     * the fox. The AI makes the geese's first move before this constructor
+     * returns, so the user first sees the board on the fox's turn.
+     *
+     * @param gooseAi The AI for the geese, or null for a two-player game.
      */
     public Game(Ai gooseAi) {
-        // TODO left to the student
-    	this.gooseAi = gooseAi;
-    	this.board = new Board();
-        gw = new GameWindow();//creat a game window
-    	gw.show();
-    	gooseAi.makeNextMove(board);
-    	turn++;//update turns 
-    	gw.gameUpdated(this);//update game window
+        this.gooseAi = gooseAi;
+        this.board = new Board();
+        this.gw = new GameWindow();
+        gw.show();
+        playAiTurnIfNeeded();
+        gw.gameUpdated(this);
     }
 
-    /**
-     * Gets the Board object containing all the pieces in this Game. This method
-     * will be called by the GameWindow when it tries to display your game
-     * board on the screen. If this method returns {@code null}, the GameWindow
-     * will never show any pieces on the screen.
-     */
+    /** Gets the Board containing all the pieces in this Game. */
     public Board getBoard() {
-        // TODO left to the student
-    	return board;
-//        return null;
+        return board;
     }
 
-    /**
-     * Gets the currently selected GamePiece. A piece becomes selected
-     * when the user clicks on it on the GUI. The user should only be permitted
-     * to select pieces whose turn it currently is. Only one piece can be the
-     * selected piece at any given time. This method will be called by the
-     * GameWindow when it tires to display your game pieces on the screen.
-     * 
-     * @return The currently selected GamePiece, or {@code null} if no GamePiece
-     *         is currently selected.
-     */
+    /** @return The currently selected GamePiece, or {@code null} if none. */
     public GamePiece getSelectedPiece() {
-        // TODO left to the student
         return selectedPiece;
     }
 
-    /**
-     * Determines if the fox has lost the game. This method will be called by
-     * the GameWindow to determine if it should display the game-end screen.
-     * 
-     * @return True if and only if the fox has lost the game. False if the game
-     *         is still in progress or if the fox has won.
-     */
+    /** @return True if and only if the fox is trapped (has no legal moves). */
     public boolean hasFoxLost() {
-        // TODO left to the student
-    	GamePiece fox = board.getFox();
-    	if(fox.getLegalMoves().size()==0)
-    		return true;
-    	return false;
+        return board.getFox().getLegalMoves().isEmpty();
     }
 
     /**
-     * Determines if the geese have lost the game. This method will be called by
-     * the GameWindow to determine if it should display the game-end screen.
-     * 
-     * @return True if and only if the geese have lost the game. False if the
-     *         game is still in progress or if the geese have won.
+     * @return True if and only if the fox has reached the bottom row, or
+     *         none of the geese can move.
      */
     public boolean haveGeeseLost() {
-        // TODO left to the student
-    	ArrayList<GamePiece> Gooses = board.getGeese();//getGeese game piece
-    		if(Gooses.get(0).getLegalMoves().size()==0
-    				&&Gooses.get(1).getLegalMoves().size()==0
-    				&&Gooses.get(2).getLegalMoves().size()==0
-    				&&Gooses.get(3).getLegalMoves().size()==0)
-    			return true;
-    		if(board.getFox().getPosition().getRow()==7)
-    			return true;
-        return false;
+        if (board.getFox().getPosition().getRow() == Board.SIZE - 1) {
+            return true;
+        }
+        for (GamePiece goose : board.getGeese()) {
+            if (!goose.getLegalMoves().isEmpty()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** @return True if it is the fox's turn, false if it is the geese's. */
+    public boolean isFoxTurn() {
+        return turn % 2 == 1;
     }
 
     /**
-     * Handles the user clicking a square on the game board. This can either
-     * change the selected game piece or move the selected game piece,
-     * depending on whether the user clicks a square containing a piece or a
-     * square where the selected piece could legally move. <b>Your code should
-     * not call this method.</b> The GameWindow class will call it for you
-     * whenever the user clicks a square on the displayed game board.
-     * 
-     * <p>If the user clicks a piece controlled by the current player (i.e. if
-     * they click a fox while it is the fox's
-     * turn, or a goose while it is the geese's turn), that piece should become
-     * the selected piece. In particular, if a user clicks on an already
-     * selected piece, that piece should remain selected.If the user clicks a
-     * square containing a piece whose turn it isn't,
-     * or an empty square that isn't a legal move for the selected piece,
-     * this method should deselect all pieces by setting the selected piece
-     * to null.</p>
-     * 
+     * Handles a click on the board (called by the GameWindow).
+     * <ul>
+     * <li>Clicking a piece whose side is to move selects it.</li>
+     * <li>Clicking a legal destination for the selected piece moves it and
+     *     ends the turn.</li>
+     * <li>Any other click clears the selection without using up the turn.</li>
+     * </ul>
+     *
      * @param clicked Position that was clicked.
      */
     public void handleBoardClick(Position clicked) {
-        // TODO left to the student
-    	if(board.getPieceAt(clicked)==null)
-    	{
-    		if(board.isInBounds(clicked))//check if clicked was in bounds.
-    			if(selectedPiece==null);
-    			else
-    			{
-    				if(selectedPiece.getLegalMoves().contains(clicked))
-    				{
-        				selectedPiece.moveTo(clicked);
-    				}
-    				turn++;//update turns
-    				selectedPiece = null;//re-initialize the selectedPiece for
-    				//next move
-    			}
-    				
-    		else
-    			selectedPiece = null;
-    	}
-    	else
-    	{
-    		GamePiece clickedPiece = board.getPieceAt(clicked);
-    		if(clickedPiece.isFox())
-    		{
-    			if(isFoxTurn())//check if it if FoxTurn then...
-    			{
-    				selectedPiece = clickedPiece;
-    			}
-    			else
-    			{
-    				selectedPiece = null;
-    			}
-    		}
-    		else
-    		{
-    			if(isFoxTurn())
-    			{
-    				selectedPiece = null;
-    			}
-    			else
-    			{
-    				selectedPiece = clickedPiece;
-    			}
-    		}
-    	}
-    	gw.gameUpdated(this);
-    	AiControl();
+        GamePiece clickedPiece = board.getPieceAt(clicked);
+        if (clickedPiece != null) {
+            boolean piecesTurn = clickedPiece.isFox() == isFoxTurn();
+            selectedPiece = piecesTurn ? clickedPiece : null;
+        } else {
+            if (selectedPiece != null && selectedPiece.moveTo(clicked)) {
+                turn++;
+            }
+            selectedPiece = null;
+        }
+        gw.gameUpdated(this);
+
+        if (playAiTurnIfNeeded()) {
+            gw.gameUpdated(this);
+        }
     }
 
     /**
-     * Determines whether it is the fox's turn. This method will be called
-     * by the GameWindow to display the proper turn at the bottom of
-     * the window.
-     * 
-     * @return True if it is currently the fox's turn. False if it is currently
-     *         the geese's turn.
+     * If an AI controls the geese, it is the geese's turn and the game is not
+     * over, lets the AI make its move.
+     * @return True if the AI moved.
      */
-    public boolean isFoxTurn() {
-        // TODO left to the student
-    	if(turn%2==1)
-    		return true;
-        return false;
+    private boolean playAiTurnIfNeeded() {
+        if (gooseAi == null || isFoxTurn() || isGameOver()) {
+            return false;
+        }
+        gooseAi.makeNextMove(board);
+        turn++;
+        selectedPiece = null;
+        return true;
     }
-    
-    private void AiControl()
-    {
-    	if(this.gooseAi != null && this.isFoxTurn() == false)
-    	{
-    		gooseAi.makeNextMove(board);
-    		turn++;
-    		selectedPiece = null;
-    		gw.gameUpdated(this);
-    	}
+
+    private boolean isGameOver() {
+        return hasFoxLost() || haveGeeseLost();
     }
 }

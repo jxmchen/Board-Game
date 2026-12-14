@@ -1,80 +1,62 @@
-import java.util.*;
+import java.util.ArrayList;
 
 /**
- * Represents the state of the game board, including the positions of all the
- * game pieces on the board.
- * 
- * <p>You, the student, are responsible for filling this class in based on
- * the skeleton.</p>
+ * The state of the game board: the positions of the fox and the four geese.
  */
 public class Board {
+    /** The board is SIZE x SIZE squares. */
+    public static final int SIZE = 8;
 
-	private GamePiece foxPiece;//creat a fox
-	private ArrayList<GamePiece> goosePieces;//creat a list of geese
+    private final GamePiece foxPiece;
+    private final ArrayList<GamePiece> goosePieces;
+
     /**
-     * Creates a new Board with the foxes and geese set to their standard
-     * starting positions. The Board should contain one fox and four geese.
+     * Creates a new Board with the fox and geese in their standard starting
+     * positions: the fox at the top, four geese along the bottom row.
      */
     public Board() {
-        // TODO left to the student
-    	//starting position of fox
-    	foxPiece = new GamePiece(this,true,new Position(0,4));
-    	goosePieces=new ArrayList<GamePiece>();
-    	//set starting position of four geese
-    	goosePieces.add(new GamePiece(this,false,new Position(7,1)));
-    	goosePieces.add(new GamePiece(this,false,new Position(7,3)));
-    	goosePieces.add(new GamePiece(this,false,new Position(7,5)));
-    	goosePieces.add(new GamePiece(this,false,new Position(7,7)));
+        foxPiece = new GamePiece(this, true, new Position(0, 4));
+        goosePieces = new ArrayList<GamePiece>();
+        goosePieces.add(new GamePiece(this, false, new Position(7, 1)));
+        goosePieces.add(new GamePiece(this, false, new Position(7, 3)));
+        goosePieces.add(new GamePiece(this, false, new Position(7, 5)));
+        goosePieces.add(new GamePiece(this, false, new Position(7, 7)));
     }
 
     /** Gets the fox piece on the Board. */
     public GamePiece getFox() {
-        // TODO left to the student
-    	return foxPiece;
+        return foxPiece;
     }
 
     /** Gets the goose pieces on the Board. */
     public ArrayList<GamePiece> getGeese() {
-        // TODO left to the student
-    	//add geese to an arraylist
-    	return goosePieces;
+        return goosePieces;
     }
 
     /**
      * Gets the game piece at a particular position.
      * @param pos The Position to check.
-     * @return The GamePiece at pos, or {@code null} if there is no GamePiece at
-     *         pos.
+     * @return The GamePiece at pos, or {@code null} if the square is empty.
      */
     public GamePiece getPieceAt(Position pos) {
-        // TODO left to the student
-    	//check if fox position equals "pos" then return fox;
-    	//otherwise, check each goose if the position equals "pos", then return
-    	//goose
-    	if(foxPiece.getPosition().equals(pos))
-    		return foxPiece;
-    	for(int i=0;i<goosePieces.size();i++)
-    	{
-    		GamePiece goosePiece = goosePieces.get(i);
-    		if(goosePiece.getPosition().equals(pos))
-    		{
-    			return goosePiece;
-    		}
-    	}
+        if (foxPiece.getPosition().equals(pos)) {
+            return foxPiece;
+        }
+        for (GamePiece goose : goosePieces) {
+            if (goose.getPosition().equals(pos)) {
+                return goose;
+            }
+        }
         return null;
     }
 
     /**
      * Determines if a position is within the bounds of the game board.
      * @param pos Position to check.
-     * @return True if and only if the position is within the board's
-     *         boundaries.
+     * @return True if and only if the position is on the board.
      */
     public boolean isInBounds(Position pos) {
-        // TODO left to the student
-    	//check if the position if in bound of game board.
-    	if(pos.getColumn()<=7&&pos.getRow()<=7)
-    		return true;
-        return false;
+        return pos.getRow() >= 0 && pos.getRow() < SIZE
+                && pos.getColumn() >= 0 && pos.getColumn() < SIZE;
     }
 }
