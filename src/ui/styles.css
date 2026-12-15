@@ -100,6 +100,13 @@
   :root {
     --move-ms: 0ms;
   }
+
+  /* No fades either: e.g. a theme change switches every color at once. */
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+  }
 }
 
 *,
